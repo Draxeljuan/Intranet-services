@@ -1,0 +1,27 @@
+# Dnsmasq — Resolución DNS local para Intranet Comunitaria Sumapaz
+# Generado automáticamente a partir de dnsmasq.conf.template
+
+# No leer /etc/resolv.conf ni /etc/hosts del contenedor (operación autónoma)
+no-resolv
+no-hosts
+
+# Escuchar en todas las interfaces del contenedor
+listen-address=0.0.0.0
+bind-interfaces
+
+# Caché ligero para reducir latencia en dispositivos móviles
+cache-size=1000
+domain-needed
+bogus-priv
+
+# Resolver todos los subdominios *.${DOMAIN_SUFFIX} hacia el servidor local
+address=/${DOMAIN_SUFFIX}/${SERVER_IP}
+
+# MODO LABORATORIO 100 % AISLADO (sin salida a Internet):
+# Descomenta la siguiente línea para capturar CUALQUIER dominio hacia SERVER_IP
+# (útil para simular portal cautivo total en pruebas offline).
+# address=/#/${SERVER_IP}
+
+# Logs a stdout para inspección con `docker compose logs dnsmasq`
+log-queries
+log-facility=-

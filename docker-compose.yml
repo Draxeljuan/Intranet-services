@@ -1,0 +1,133 @@
+# Intranet Comunitaria Offline — Sumapaz / Red Fusa Libre
+# Perfil de hardware objetivo: PC reciclado 8 GB RAM / Dual-Core / HDD (sin GPU)
+# Suma máxima de límites de memoria: ~5.2 GB (deja ~2.8 GB libres para Linux y caché)
+
+services:
+  portal-comunitario:
+    build: ./portal-comunitario
+    container_name: intranet-portal
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: "0.50"
+    environment:
+      - MODERATOR_PIN=${MODERATOR_PIN:-1234}
+      - DOMAIN_SUFFIX=${DOMAIN_SUFFIX:-vereda}
+      - DB_PATH=/app/data/comunidad.db
+    volumes:
+      - ./data/portal:/app/data
+    networks:
+      - intranet_net
+
+  kolibri:
+    image: learningequality/kolibri:latest
+    container_name: intranet-kolibri
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: "1.00"
+    volumes:
+      - ./data/kolibri:/root/.kolibri
+    networks:
+      - intranet_net
+
+  kiwix:
+    image: ghcr.io/kiwix/kiwix-serve:latest
+    container_name: intranet-kiwix
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: "0.50"
+    volumes:
+      - ./data/kiwix:/data:ro
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        while true; do
+          set -- /data/*.zim
+          if [ -f "$$1" ]; then
+            echo "[kiwix] Sirviendo archivos ZIM encontrados: $$*"
+            exec kiwix-serve --port=8080 "$$@"
+          fi
+          echo "[kiwix] Carpeta /data sin archivos *.zim. Copia archivos .zim en ./data/kiwix/ (reintentando en 30s)..."
+          sleep 30
+        done
+    networks:
+      - intranet_net
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: intranet-ollama
+    restart: unless-stopped
+    mem_limit: 2560m
+    cpus: "1.50"
+    environment:
+      - OLLAMA_NUM_PARALLEL=1
+      - OLLAMA_MAX_LOADED_MODELS=1
+      - OLLAMA_KEEP_ALIVE=5m
+    volumes:
+      - ./data/ollama:/root/.ollama
+    networks:
+      - intranet_net
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: intranet-open-webui
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: "1.00"
+    depends_on:
+      - ollama
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - WEBUI_AUTH=false
+      - ENABLE_SIGNUP=true
+      - OFFLINE_MODE=true
+      - ENABLE_OLLAMA_API=true
+      - ENABLE_OPENAI_API=false
+      - ENABLE_COMMUNITY_SHARING=false
+      - ENABLE_VERSION_UPDATE_CHECK=false
+      - DO_NOT_TRACK=true
+      - SCARF_NO_ANALYTICS=true
+      - ANONYMIZED_TELEMETRY=false
+      - HF_HUB_OFFLINE=1
+    volumes:
+      - ./data/open-webui:/app/backend/data
+    networks:
+      - intranet_net
+
+  nginx:
+    image: nginx:alpine
+    container_name: intranet-nginx
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: "0.50"
+    depends_on:
+      - portal-comunitario
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - intranet_net
+
+  dnsmasq:
+    build: ./dnsmasq
+    container_name: intranet-dnsmasq
+    restart: unless-stopped
+    mem_limit: 64m
+    cpus: "0.25"
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+    environment:
+      - SERVER_IP=${SERVER_IP:-192.168.10.10}
+      - DOMAIN_SUFFIX=${DOMAIN_SUFFIX:-vereda}
+    volumes:
+      - ./dnsmasq/dnsmasq.conf.template:/etc/dnsmasq.conf.template:ro
+    networks:
+      - intranet_net
+
+networks:
+  intranet_net:
+    driver: bridge

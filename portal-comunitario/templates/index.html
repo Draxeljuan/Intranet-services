@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Red Comunitaria Sumapaz — Intranet Local</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+            <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+            <line x1="12" y1="20" x2="12.01" y2="20"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Red Comunitaria Sumapaz — Intranet Local</h1>
+          <p>Servicios educativos, consulta y comunicación comunitaria sin consumo de datos</p>
+        </div>
+      </div>
+
+      <div class="status-bar" role="status" aria-live="polite">
+        <span id="net-status-dot" class="status-dot"></span>
+        <span id="net-status-text">Red local activa · Modo 100 % sin Internet</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="intro-note">
+      <strong>Bienvenido vecino:</strong> Todos estos servicios funcionan directamente en el servidor de la vereda. No necesitas Internet ni cuenta de correo para usarlos.
+    </div>
+
+    <section class="cards-grid" aria-label="Servicios de la intranet comunitaria">
+      <a class="service-card" href="{{ url_kolibri }}">
+        <div class="card-head">
+          <div class="card-icon kolibri" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Aprender (Kolibri)</h2>
+            <p>Cursos interactivos, videos educativos, matemáticas, ciencias y guías escolares offline.</p>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="card-domain">aprende.{{ domain_suffix }}</span>
+          <span>Ingresar →</span>
+        </div>
+      </a>
+
+      <a class="service-card" href="{{ url_kiwix }}">
+        <div class="card-head">
+          <div class="card-icon kiwix" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              <line x1="8" y1="7" x2="16" y2="7"/>
+              <line x1="8" y1="11" x2="14" y2="11"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Enciclopedia (Kiwix)</h2>
+            <p>Consulta Wikipedia en español, biblioteca médica y manuales técnicos sin conexión.</p>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="card-domain">wiki.{{ domain_suffix }}</span>
+          <span>Consultar →</span>
+        </div>
+      </a>
+
+      <a class="service-card" href="{{ url_ia }}">
+        <div class="card-head">
+          <div class="card-icon ia" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="2"/>
+              <rect x="9" y="9" width="6" height="6"/>
+              <line x1="9" y1="1" x2="9" y2="4"/>
+              <line x1="15" y1="1" x2="15" y2="4"/>
+              <line x1="9" y1="20" x2="9" y2="23"/>
+              <line x1="15" y1="20" x2="15" y2="23"/>
+              <line x1="20" y1="9" x2="23" y2="9"/>
+              <line x1="20" y1="14" x2="23" y2="14"/>
+              <line x1="1" y1="9" x2="4" y2="9"/>
+              <line x1="1" y1="14" x2="4" y2="14"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Asistente IA Local</h2>
+            <p>Pregunta sobre tareas escolares, agricultura, redacción o dudas cotidianas a la IA local.</p>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="card-domain">ia.{{ domain_suffix }}</span>
+          <span>Preguntar →</span>
+        </div>
+      </a>
+
+      <a class="service-card" href="/comunidad">
+        <div class="card-head">
+          <div class="card-icon comunidad" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              <line x1="8" y1="9" x2="16" y2="9"/>
+              <line x1="8" y1="13" x2="13" y2="13"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Muro y Chat Veredal</h2>
+            <p>Avisos de la JAC, horarios de transporte, trueque de productos y chat comunitario local.</p>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="card-domain">portal.{{ domain_suffix }}/comunidad</span>
+          <span>Entrar →</span>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Red Fusa Libre · Universidad de Cundinamarca · Intranet Comunitaria Sumapaz
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

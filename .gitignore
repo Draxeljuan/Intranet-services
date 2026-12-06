@@ -1,0 +1,27 @@
+# Variables de entorno locales (contienen IP y PIN reales)
+.env
+
+# Datos persistentes de producción (modelos LLM, ZIMs, canales Kolibri, SQLite)
+data/
+
+# Bases de datos y archivos binarios grandes
+*.sqlite
+*.sqlite3
+*.db
+*.zim
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.obsidian/workspace*.json
+
