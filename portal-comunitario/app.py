@@ -1,13 +1,15 @@
 import hmac
+import json
 import os
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
 
+import httpx
 from fastapi import FastAPI, Header, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
@@ -16,6 +18,12 @@ BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = Path(os.getenv("DB_PATH", str(BASE_DIR / "data" / "comunidad.db")))
 MODERATOR_PIN = os.getenv("MODERATOR_PIN", "1234").strip()
 DOMAIN_SUFFIX = os.getenv("DOMAIN_SUFFIX", "vereda").strip().lstrip(".")
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://ollama:11434").rstrip("/")
+OLLAMA_DEFAULT_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b").strip()
+IA_SYSTEM_PROMPT = (
+    "Eres un asistente educativo y comunitario local. "
+    "Responde de forma clara, directa, precisa y en español."
+)
 
 ALLOWED_CATEGORIES = [
     "JAC",
@@ -116,6 +124,16 @@ class DeletePinRequest(BaseModel):
     pin: str = Field(..., min_length=1, max_length=32)
 
 
+class IAMessage(BaseModel):
+    role: str = Field(..., pattern="^(user|assistant)$")
+    content: str = Field(..., min_length=1, max_length=4000)
+
+
+class IAChatRequest(BaseModel):
+    model: Optional[str] = Field(default=None, max_length=120)
+    messages: List[IAMessage] = Field(..., min_length=1, max_length=20)
+
+
 app = FastAPI(title="Red Comunitaria Sumapaz - Intranet Local", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
@@ -149,6 +167,90 @@ def comunidad_page(request: Request):
             "categories": ALLOWED_CATEGORIES,
             "domain_suffix": DOMAIN_SUFFIX,
         },
+    )
+
+
+@app.get("/ia", response_class=HTMLResponse)
+def ia_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="ia.html",
+        context={
+            "domain_suffix": DOMAIN_SUFFIX,
+            "url_portal": f"http://portal.{DOMAIN_SUFFIX}/",
+            "default_model": OLLAMA_DEFAULT_MODEL,
+        },
+    )
+
+
+@app.get("/api/ia/models")
+async def ia_models():
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            res = await client.get(f"{OLLAMA_BASE_URL}/api/tags")
+            res.raise_for_status()
+            data = res.json()
+        models = [m.get("name") for m in data.get("models", []) if m.get("name")]
+        return {
+            "status": "ok",
+            "default_model": OLLAMA_DEFAULT_MODEL,
+            "models": models,
+        }
+    except Exception:
+        return {
+            "status": "offline",
+            "default_model": OLLAMA_DEFAULT_MODEL,
+            "models": [],
+        }
+
+
+@app.post("/api/ia/chat")
+async def ia_chat(payload: IAChatRequest):
+    model = (payload.model or OLLAMA_DEFAULT_MODEL).strip()
+    # Conservar ventana corta (ultimos 10 turnos) y prompt de sistema minimo
+    trimmed = payload.messages[-10:]
+    ollama_messages = [{"role": "system", "content": IA_SYSTEM_PROMPT}] + [
+        {"role": m.role, "content": m.content.strip()} for m in trimmed if m.content.strip()
+    ]
+
+    async def event_stream():
+        timeout = httpx.Timeout(connect=10.0, read=300.0, write=30.0, pool=10.0)
+        try:
+            async with httpx.AsyncClient(timeout=timeout) as client:
+                async with client.stream(
+                    "POST",
+                    f"{OLLAMA_BASE_URL}/api/chat",
+                    json={
+                        "model": model,
+                        "messages": ollama_messages,
+                        "stream": True,
+                    },
+                ) as response:
+                    if response.status_code != 200:
+                        err_body = (await response.aread()).decode("utf-8", errors="replace")
+                        yield json.dumps({"error": f"Error de Ollama ({response.status_code}): {err_body}"}) + "\n"
+                        return
+                    async for line in response.aiter_lines():
+                        if not line:
+                            continue
+                        try:
+                            chunk = json.loads(line)
+                        except json.JSONDecodeError:
+                            continue
+                        token = chunk.get("message", {}).get("content", "")
+                        done = bool(chunk.get("done", False))
+                        if token:
+                            yield json.dumps({"token": token}) + "\n"
+                        if done:
+                            yield json.dumps({"done": True}) + "\n"
+                            return
+        except httpx.RequestError:
+            yield json.dumps({"error": "No se pudo conectar con el motor de IA local (Ollama)."}) + "\n"
+
+    return StreamingResponse(
+        event_stream(),
+        media_type="application/x-ndjson",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 
 

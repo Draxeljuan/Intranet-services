@@ -33,7 +33,7 @@ Proporciona el motor de inteligencia artificial completamente local y privado qu
 ## Interaccion con la Intranet
 
 - **Aislamiento de red:** no expone puertos al host ni tiene virtual host directo en [[Nginx]]. Solo es accesible dentro de la red interna `intranet_net` en `http://ollama:11434`.
-- **Consumido por [[Open-WebUI]]:** [[Open-WebUI]] se conecta a `OLLAMA_BASE_URL=http://ollama:11434` para listar modelos disponibles y transmitir respuestas generadas hacia el navegador del usuario.
+- **Consumido por [[Portal-Comunitario]]:** la interfaz ligera de IA (`ia.vereda`) se conecta directamente a `OLLAMA_BASE_URL=http://ollama:11434` enviando prompts limpios en streaming sin herramientas ocultas ni sobrecarga de RAM.
 
 ## Configuracion y Despliegue
 

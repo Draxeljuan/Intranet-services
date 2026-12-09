@@ -24,12 +24,12 @@ Volver al [[00-Indice|Indice General]] | Ver [[01-Arquitectura-y-Red|Arquitectur
 | `portal.vereda`, `vereda` | `http://portal-comunitario:8000` | Portal hub, muro y chat comunitario |
 | `aprende.vereda` | `http://kolibri:8080` | `client_max_body_size 200m`, `proxy_read_timeout 180s` |
 | `wiki.vereda` | `http://kiwix:8080` | `proxy_read_timeout 120s` |
-| `ia.vereda` | `http://open-webui:8080` | Soporte WebSockets (`Upgrade`/`Connection`), `proxy_buffering off`, timeout `300s` |
+| `ia.vereda` | `http://portal-comunitario:8000` (`/` reescrito a `/ia`) | Interfaz ligera de IA con streaming (`proxy_buffering off`, timeout `300s`) |
 
 Aspectos clave de resiliencia en `nginx/default.conf`:
 
 - **Resolucion dinamica de upstreams:** cada bloque utiliza `resolver 127.0.0.11 valid=30s ipv6=off;` junto con variables `$upstream_*`. Esto evita que Nginx aborte el arranque si alguno de los servicios pesados (como Kolibri u Open WebUI) tarda en iniciar o esta detenido temporalmente.
-- **Streaming para IA local:** el bloque de `ia.vereda` desactiva el buffering de respuesta (`proxy_buffering off`) y define `map $http_upgrade $connection_upgrade` para permitir la entrega progresiva de tokens por WebSockets/SSE desde [[Open-WebUI]].
+- **Streaming para IA local:** el bloque de `ia.vereda` desactiva el buffering de respuesta (`proxy_buffering off`) y la cache (`proxy_cache off`) para entregar tokens en tiempo real desde la interfaz ligera de [[Portal-Comunitario]] conectada a [[Ollama]].
 
 ## Utilidad en la Intranet Comunitaria
 
@@ -38,8 +38,8 @@ Centraliza todos los servicios en el puerto estandar HTTP (`80`) para que el usu
 ## Interaccion con la Intranet
 
 - **Recibe trafico desde:** clientes Wi-Fi tras resolver nombres con [[Dnsmasq]].
-- **Enruta trafico hacia:** [[Portal-Comunitario]], [[Kolibri]], [[Kiwix]] y [[Open-WebUI]] a traves de la red interna `intranet_net`.
-- **No expone directamente a [[Ollama]]:** el motor LLM permanece aislado y solo es consumido internamente por [[Open-WebUI]].
+- **Enruta trafico hacia:** [[Portal-Comunitario]], [[Kolibri]] y [[Kiwix]] a traves de la red interna `intranet_net`.
+- **No expone directamente a [[Ollama]]:** el motor LLM permanece aislado y solo es consumido internamente por [[Portal-Comunitario]].
 
 ## Configuracion y Despliegue
 

@@ -31,7 +31,7 @@ Este vault documenta la arquitectura tecnica, el funcionamiento interno, la util
 
 ### Capa de Inteligencia Artificial Local
 - [[Ollama|Ollama — Motor de Inferencia LLM Local]]
-- [[Open-WebUI|Open WebUI — Interfaz Web para el Asistente de IA Local]]
+- Interfaz web ligera de IA (integrada en [[Portal-Comunitario]] y expuesta en `http://ia.vereda`)
 
 ## Restricciones de Diseno del Proyecto
 

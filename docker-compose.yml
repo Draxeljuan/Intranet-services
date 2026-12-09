@@ -1,6 +1,6 @@
 # Intranet Comunitaria Offline — Sumapaz / Red Fusa Libre
 # Perfil de hardware objetivo: PC reciclado 8 GB RAM / Dual-Core / HDD (sin GPU)
-# Suma máxima de límites de memoria: ~5.2 GB (deja ~2.8 GB libres para Linux y caché)
+# Suma máxima de límites de memoria: ~4.2 GB (deja ~3.8 GB libres para Linux y caché)
 
 services:
   portal-comunitario:
@@ -13,6 +13,8 @@ services:
       - MODERATOR_PIN=${MODERATOR_PIN:-1234}
       - DOMAIN_SUFFIX=${DOMAIN_SUFFIX:-vereda}
       - DB_PATH=/app/data/comunidad.db
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen2.5:1.5b}
     volumes:
       - ./data/portal:/app/data
     networks:
@@ -66,39 +68,6 @@ services:
       - OLLAMA_CONTEXT_LENGTH=2048
     volumes:
       - ./data/ollama:/root/.ollama
-    networks:
-      - intranet_net
-
-  open-webui:
-    image: ghcr.io/open-webui/open-webui:main
-    container_name: intranet-open-webui
-    restart: unless-stopped
-    mem_limit: 1g
-    cpus: "1.00"
-    depends_on:
-      - ollama
-    environment:
-      - OLLAMA_BASE_URL=http://ollama:11434
-      - WEBUI_AUTH=false
-      - ENABLE_SIGNUP=true
-      - OFFLINE_MODE=true
-      - ENABLE_PERSISTENT_CONFIG=false
-      - ENABLE_OLLAMA_API=true
-      - ENABLE_OPENAI_API=false
-      - ENABLE_COMMUNITY_SHARING=false
-      - ENABLE_VERSION_UPDATE_CHECK=false
-      - ENABLE_TITLE_GENERATION=false
-      - ENABLE_TAGS_GENERATION=false
-      - ENABLE_FOLLOW_UP_GENERATION=false
-      - ENABLE_AUTOCOMPLETE_GENERATION=false
-      - ENABLE_SEARCH_QUERY_GENERATION=false
-      - ENABLE_RETRIEVAL_QUERY_GENERATION=false
-      - DO_NOT_TRACK=true
-      - SCARF_NO_ANALYTICS=true
-      - ANONYMIZED_TELEMETRY=false
-      - HF_HUB_OFFLINE=1
-    volumes:
-      - ./data/open-webui:/app/backend/data
     networks:
       - intranet_net
 

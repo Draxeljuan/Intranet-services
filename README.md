@@ -8,10 +8,9 @@ Todos los servicios se exponen únicamente por el **puerto 80** mediante Nginx y
 
 | Servicio | Dominio local | Contenedor | Límite RAM | Datos persistentes |
 | --- | --- | --- | --- | --- |
-| Portal Hub + Muro y Chat Veredal | `http://portal.vereda` | `intranet-portal` | `256m` | `./data/portal` (SQLite) |
+| Portal Hub + Muro/Chat + Interfaz IA | `http://portal.vereda` y `http://ia.vereda` | `intranet-portal` | `256m` | `./data/portal` (SQLite) |
 | Aprender (Kolibri) | `http://aprende.vereda` | `intranet-kolibri` | `1g` | `./data/kolibri` |
 | Enciclopedia (Kiwix) | `http://wiki.vereda` | `intranet-kiwix` | `256m` | `./data/kiwix` (`*.zim`) |
-| Asistente IA Local (Open WebUI) | `http://ia.vereda` | `intranet-open-webui` | `1g` | `./data/open-webui` |
 | Motor LLM Local (Ollama) | *(interno)* `ollama:11434` | `intranet-ollama` | `2560m` | `./data/ollama` |
 | Proxy Inverso (Nginx) | Puerto `80` | `intranet-nginx` | `128m` | — |
 | DNS Local (Dnsmasq) | Puerto `53/udp` y `53/tcp` | `intranet-dnsmasq` | `64m` | — |
