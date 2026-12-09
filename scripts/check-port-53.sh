@@ -24,7 +24,7 @@ echo "[AVISO] El puerto 53 está ocupado actualmente por:"
 echo "$OCCUPIED"
 echo ""
 
-if echo "$OCCUPIED" | grep -qi "systemd-resolve"; then
+if echo "$OCCUPIED" | grep -qiE "systemd-resolve|127\.0\.0\.5[34]:53"; then
   cat <<'EOF'
 Detectado: systemd-resolved está usando el puerto 53 (stub listener en 127.0.0.53:53).
 Para liberarlo en CachyOS / Arch / Ubuntu sin perder DNS en el host:

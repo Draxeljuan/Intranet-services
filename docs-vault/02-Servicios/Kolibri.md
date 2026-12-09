@@ -17,7 +17,7 @@ Volver al [[00-Indice|Indice General]] | Ver [[01-Arquitectura-y-Red|Arquitectur
 
 ## Funcionalidad Tecnica
 
-`kolibri` (imagen oficial `learningequality/kolibri:latest`) es una plataforma de gestion del aprendizaje (LMS) de codigo abierto disenada especificamente para operar en entornos sin conectividad a Internet. Ejecuta su servidor web interno en el puerto `8080` y almacena canales educativos, ejercicios interactivos, videos, documentos PDF y cuentas locales de estudiantes o docentes dentro de `/root/.kolibri`.
+`kolibri` (imagen oficial `learningequality/kolibri:latest`) es una plataforma de gestion del aprendizaje (LMS) de codigo abierto disenada especificamente para operar en entornos sin conectividad a Internet. Ejecuta su servidor web interno en el puerto `8080` y almacena canales educativos, ejercicios interactivos, videos, documentos PDF y cuentas locales de estudiantes o docentes dentro de `/kolibri`.
 
 Una vez importados los canales educativos (como Khan Academy en espanol, guias de ciencias, matematicas o lectoescritura), toda la navegacion, reproduccion de multimedia y seguimiento de progreso ocurre localmente sin trafico saliente.
 
@@ -34,6 +34,6 @@ Provee un aula virtual gratuita y accesible desde telefonos moviles o computador
 ## Configuracion y Despliegue
 
 - **Imagen:** `learningequality/kolibri:latest`.
-- **Volumen persistente:** `./data/kolibri:/root/.kolibri`.
+- **Volumen persistente:** `./data/kolibri:/kolibri`.
 - **Limites de recursos:** `mem_limit: 1g`, `cpus: "1.00"`.
 - **Preparacion de contenidos:** antes de llevar el servidor a la vereda (o posteriormente mediante memoria USB), el administrador ingresa a `http://aprende.vereda`, completa el asistente inicial e importa los canales seleccionados. Todo el contenido descargado persiste en `./data/kolibri` y queda fuera del repositorio Git.

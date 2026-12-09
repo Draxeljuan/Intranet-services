@@ -25,7 +25,7 @@ services:
     mem_limit: 1g
     cpus: "1.00"
     volumes:
-      - ./data/kolibri:/root/.kolibri
+      - ./data/kolibri:/kolibri
     networks:
       - intranet_net
 
@@ -118,8 +118,8 @@ services:
     cap_add:
       - NET_ADMIN
     ports:
-      - "53:53/udp"
-      - "53:53/tcp"
+      - "${SERVER_IP:-0.0.0.0}:53:53/udp"
+      - "${SERVER_IP:-0.0.0.0}:53:53/tcp"
     environment:
       - SERVER_IP=${SERVER_IP:-192.168.10.10}
       - DOMAIN_SUFFIX=${DOMAIN_SUFFIX:-vereda}

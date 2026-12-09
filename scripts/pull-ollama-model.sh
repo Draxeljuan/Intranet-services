@@ -25,7 +25,7 @@ if ! docker ps --format '{{.Names}}' | grep -qx 'intranet-ollama'; then
 fi
 
 echo "==> Descargando modelo ligero '$MODEL' en Ollama (esto se guarda en ./data/ollama)..."
-docker exec -it intranet-ollama ollama pull "$MODEL"
+docker exec intranet-ollama ollama pull "$MODEL"
 
 echo ""
 echo "==> Modelos disponibles localmente en Ollama:"

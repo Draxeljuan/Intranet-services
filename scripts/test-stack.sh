@@ -5,11 +5,16 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DOMAIN_SUFFIX="vereda"
+DNS_TARGET="127.0.0.1"
 
 if [ -f "$ROOT_DIR/.env" ]; then
   ENV_DOMAIN="$(grep -E '^DOMAIN_SUFFIX=' "$ROOT_DIR/.env" | tail -n1 | cut -d'=' -f2- | tr -d '"' | tr -d "'" || true)"
   if [ -n "$ENV_DOMAIN" ]; then
     DOMAIN_SUFFIX="$ENV_DOMAIN"
+  fi
+  ENV_IP="$(grep -E '^SERVER_IP=' "$ROOT_DIR/.env" | tail -n1 | cut -d'=' -f2- | tr -d '"' | tr -d "'" || true)"
+  if [ -n "$ENV_IP" ]; then
+    DNS_TARGET="$ENV_IP"
   fi
 fi
 
@@ -17,14 +22,14 @@ echo "==> 1. Estado de contenedores Docker Compose"
 (cd "$ROOT_DIR" && docker compose ps)
 
 echo ""
-echo "==> 2. Prueba de resolución DNS local (127.0.0.1:53)"
+echo "==> 2. Prueba de resolución DNS local (${DNS_TARGET}:53)"
 if command -v dig >/dev/null 2>&1; then
   for sub in portal aprende wiki ia; do
-    ip="$(dig @127.0.0.1 +short "${sub}.${DOMAIN_SUFFIX}" | head -n1 || true)"
+    ip="$(dig @"${DNS_TARGET}" +short "${sub}.${DOMAIN_SUFFIX}" | head -n1 || true)"
     echo "   ${sub}.${DOMAIN_SUFFIX} -> ${ip:-SIN RESPUESTA}"
   done
 elif command -v nslookup >/dev/null 2>&1; then
-  nslookup "portal.${DOMAIN_SUFFIX}" 127.0.0.1 || true
+  nslookup "portal.${DOMAIN_SUFFIX}" "${DNS_TARGET}" || true
 else
   echo "   [INFO] Instala 'bind' (dig) o 'dnsutils' para probar DNS desde consola."
 fi
