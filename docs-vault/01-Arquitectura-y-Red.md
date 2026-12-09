@@ -52,7 +52,7 @@ Para evitar que un pico de concurrencia o la inferencia de IA agote la memoria d
 | [[Portal-Comunitario]] | `intranet-portal` | 256m | 0.50 | 8000 |
 | [[Kolibri]] | `intranet-kolibri` | 1g | 1.00 | 8080 |
 | [[Kiwix]] | `intranet-kiwix` | 256m | 0.50 | 8080 |
-| [[Ollama]] | `intranet-ollama` | 2560m | 1.50 | 11434 |
+| [[Ollama]] | `intranet-ollama` | 2560m | 2.00 (`OLLAMA_CPUS`) | 11434 |
 | [[Open-WebUI]] | `intranet-open-webui` | 1g | 1.00 | 8080 |
 | [[Nginx]] | `intranet-nginx` | 128m | 0.50 | 80 |
 | [[Dnsmasq]] | `intranet-dnsmasq` | 64m | 0.25 | 53 |
